@@ -1,9 +1,8 @@
 import { lazy, Suspense, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
-import * as THREE from 'three'
 import { Tree } from './Tree'
 import Room from './Room'
+import { Hands, Player } from './Player'
 import { PIECES, Tool, useStore } from './store'
 
 const Items = lazy(() => import('./Items'))
@@ -18,7 +17,7 @@ export default function App() {
     try { return matchMedia('(pointer: coarse)').matches && !localStorage.getItem('tutorial') } catch { return false }
   })
   const closeTutorial = () => { setTutorial(false); try { localStorage.setItem('tutorial', '1') } catch { /* memoria non disponibile */ } }
-  const guide = s.parts < 8 ? 'Trascina al centro: ' + PIECES[s.parts] : !done ? 'Tieni premuti i rami e trascina verso l’esterno' : 'Ora decora il tuo albero'
+  const guide = s.parts < 8 ? 'Prendi e porta al centro: ' + PIECES[s.parts] : !done ? 'Tieni premuti i rami e trascina verso l’esterno' : 'Ora decora il tuo albero'
   const mark = (ok: boolean) => (ok ? '✓' : '○')
   return (
     <main>
@@ -28,11 +27,11 @@ export default function App() {
       </header>
       {tutorial && (
         <div className="tutorial">
-          <p>1 dito: ruota<br />2 dita: zoom e sposta<br />Trascina un pezzo per montarlo<br />Tieni premuto sui rami per aprirli</p>
+          <p>Trascina: cammina e guardati attorno<br />2 dita: avvicinati<br />Trascina un pezzo per montarlo<br />Tieni premuto sui rami per aprirli</p>
           <button className="primary" onClick={closeTutorial}>Ho capito</button>
         </div>
       )}
-      <Canvas shadows dpr={[1, 2]} gl={{ antialias: window.devicePixelRatio < 2 }} camera={{ position: [0, 4.3, 8.4], fov: 55 }}>
+      <Canvas shadows dpr={[1, 2]} gl={{ antialias: window.devicePixelRatio < 2 }} camera={{ position: [0, 3.9, 5.2], fov: 65 }}>
         <color attach="background" args={['#1c120e']} />
         <hemisphereLight args={['#ffe6c8', '#2a1810', 0.5]} />
         <directionalLight position={[3, 7, 5]} intensity={1.8} color="#ffe4c0" castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0005} shadow-normalBias={0.02} />
@@ -45,8 +44,8 @@ export default function App() {
         </mesh>
         <Tree />
         <Suspense fallback={null}><Items /></Suspense>
-        <OrbitControls makeDefault target={[0, 2, 0]} minDistance={4} maxDistance={13} minAzimuthAngle={-0.8} maxAzimuthAngle={0.8} maxPolarAngle={1.55}
-          touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }} />
+        <Player />
+        <Hands />
       </Canvas>
       <section className="sheet">
         {done && (

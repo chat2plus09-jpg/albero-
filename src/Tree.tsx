@@ -2,10 +2,12 @@ import { ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
 import { useFrame, useThree, ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useStore, vibra } from './store'
+import { grip } from './Player'
+import { clack } from './sound'
 
 const SECTIONS = [{ y: 0.45, h: 1.15 }, { y: 1.45, h: 1.1 }, { y: 2.4, h: 1 }, { y: 3.25, h: 1.05 }]
 // Posto di ogni pezzo sul pavimento: base, 3 pali, 4 sezioni
-const SLOTS = [[-1.5, 1.9], [-0.6, 2.7], [0, 2.9], [0.6, 2.7], [1.6, 1.8], [-2, 0], [2, 0], [-1.4, -1.5]]
+const SLOTS = [[-0.95, 1.5], [-0.6, 2.7], [0, 2.9], [0.6, 2.7], [1.6, 1.8], [-2, 0], [2, 0], [-1.4, -1.5]]
 const radius = (y: number) => Math.max(0.12, 1.55 * (1 - (y - 0.45) / 4))
 const needle = new THREE.ConeGeometry(0.008, 0.17, 3)
 const COUNT = 7000
@@ -68,10 +70,9 @@ function Piece({ index, y, hit, children }: { index: number; y: number; hit: [nu
   })
   const release = (e: ThreeEvent<PointerEvent>) => {
     if (held.current !== e.pointerId) return
-    held.current = null
+    held.current = null; grip.on = false
     if (controls) controls.enabled = true
-    const p = group.current.position
-    if (Math.hypot(p.x, p.z) < 1.1) useStore.getState().attach(index)
+    if (e.ray.distanceToPoint(new THREE.Vector3(0, y + hit[1] / 2, 0)) < 0.9 && useStore.getState().attach(index)) clack(350)
   }
   return (
     <group ref={group} position={[SLOTS[index][0], 0, SLOTS[index][1]]}>
@@ -81,14 +82,16 @@ function Piece({ index, y, hit, children }: { index: number; y: number; hit: [nu
           onPointerDown={e => {
             e.stopPropagation()
             if (held.current !== null) return
-            held.current = e.pointerId; vibra(30)
+            held.current = e.pointerId; vibra(30); clack(900)
             if (controls) controls.enabled = false
             ;(e.target as Element).setPointerCapture(e.pointerId)
           }}
           onPointerMove={e => {
             if (held.current !== e.pointerId) return
-            const p = new THREE.Vector3()
-            if (e.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.5), p)) group.current.position.set(p.x, 0.5, p.z)
+            // il pezzo resta tra le mani, a un braccio di distanza
+            e.ray.at(3, grip.p)
+            grip.on = true; grip.w = Math.min(0.55, hit[0])
+            group.current.position.set(grip.p.x, grip.p.y - hit[1] / 2, grip.p.z)
           }}
           onPointerUp={release} onPointerCancel={release}>
           <cylinderGeometry args={[hit[0], hit[0], hit[1], 10]} />
@@ -110,9 +113,9 @@ function Branches({ index }: { index: number }) {
   const end = (e: ThreeEvent<PointerEvent>) => {
     const p = press.current
     if (!p || p.id !== e.pointerId) return
-    window.clearTimeout(p.timer); press.current = null
+    window.clearTimeout(p.timer); press.current = null; grip.on = false
     if (controls) controls.enabled = true
-    if (p.active && amount.current > 0.6) useStore.getState().openBranch(index)
+    if (p.active && amount.current > 0.6) { useStore.getState().openBranch(index); clack(2500) }
     else { amount.current = 0; useStore.getState().say('Tieni premuto, poi trascina verso l’esterno') }
   }
   return (
@@ -131,7 +134,7 @@ function Branches({ index }: { index: number }) {
           onPointerMove={e => {
             const p = press.current
             if (!p || p.id !== e.pointerId) return
-            if (p.active) amount.current = THREE.MathUtils.clamp(((e.clientX - p.x) * p.side) / 100, 0, 1)
+            if (p.active) { amount.current = THREE.MathUtils.clamp(((e.clientX - p.x) * p.side) / 100, 0, 1); e.ray.at(3.6, grip.p); grip.on = true; grip.w = 0.3 + amount.current * 0.5 }
             else if (Math.abs(e.clientX - p.x) > 10) window.clearTimeout(p.timer)
           }}
           onPointerUp={end} onPointerCancel={end}>
