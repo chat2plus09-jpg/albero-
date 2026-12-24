@@ -12,18 +12,16 @@ const COLORS = [['#c8102e', 'Rosso'], ['#e8b923', 'Oro'], ['#1f6fd1', 'Blu'], ['
 export default function App() {
   const s = useStore()
   const done = s.opened.every(Boolean)
-  const open = s.opened.filter(Boolean).length
+  const [menu, setMenu] = useState(false)
   const [tutorial, setTutorial] = useState(() => {
     try { return matchMedia('(pointer: coarse)').matches && !localStorage.getItem('tutorial') } catch { return false }
   })
   const closeTutorial = () => { setTutorial(false); try { localStorage.setItem('tutorial', '1') } catch { /* memoria non disponibile */ } }
   const guide = s.parts < 8 ? 'Prendi e porta al centro: ' + PIECES[s.parts] : !done ? 'Tieni premuti i rami e trascina verso l’esterno' : 'Ora decora il tuo albero'
-  const mark = (ok: boolean) => (ok ? '✓' : '○')
   return (
     <main>
       <header aria-live="polite">
         <strong>{s.hint || guide}</strong>
-        <span>{mark(s.parts > 0)} Base · {mark(s.parts > 3)} Palo · {mark(s.parts === 8)} Rami · {mark(done)} Aperti {open}/4</span>
       </header>
       {tutorial && (
         <div className="tutorial">
@@ -52,10 +50,13 @@ export default function App() {
           <>
             <p>Tocca l’albero (o il pavimento per i regali). Tieni premuto per togliere.</p>
             <div className="row">{TOOLS.map(([t, n]) => <button key={t} aria-pressed={s.tool === t} onClick={() => s.setTool(t)}>{n}</button>)}</div>
-            <div className="row">{COLORS.map(([c, n]) => <button key={c} className="dot" style={{ background: c }} aria-label={n} aria-pressed={s.color === c} onClick={() => s.setColor(c)} />)}</div>
+            <div className="row">{COLORS.map(([c, n]) => <button key={c} className="dot" style={{ backgroundColor: c }} aria-label={n} aria-pressed={s.color === c} onClick={() => s.setColor(c)} />)}</div>
           </>
         )}
-        <div className="row"><button onClick={s.undo}>Annulla</button><button onClick={s.reset}>Ricomincia</button>{!done && <button onClick={s.finish}>Monta tutto</button>}<a href="/classico.html">Fotocamera</a></div>
+        <div className="row">
+          {menu && <><button onClick={s.undo}>Annulla</button><button onClick={s.reset}>Ricomincia</button>{!done && <button onClick={s.finish}>Monta tutto</button>}<a href="/classico.html">Fotocamera</a></>}
+          <button className="more" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>⋯</button>
+        </div>
       </section>
     </main>
   )

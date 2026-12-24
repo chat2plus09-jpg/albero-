@@ -9,10 +9,21 @@ button{min-height:48px;min-width:48px;flex:1;border:1px solid #6b4a36;border-rad
 button[aria-pressed=true]{background:#a3172f;border-color:#fff}
 .primary{width:100%;background:#a3172f;font-size:18px}
 .dot{flex:0 0 48px}
-.dot[aria-pressed=true]{border:4px solid #fff}
+.sheet .dot[aria-pressed=true]{border:4px solid #fff}
 header{display:flex;flex-direction:column;gap:4px;text-align:center;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));font-size:18px}
 header span{font-size:15px}
 .tutorial{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:32px;background:#1c120eee;font-size:20px;line-height:2;text-align:center}
 .tutorial button{flex:0 0 56px}
 .row a{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #6b4a36;border-radius:24px;color:inherit;text-decoration:none}
 .row button,.row a{font-size:14px}
+/* interfaccia sospesa sopra la stanza, senza riquadri */
+main{position:relative}
+main>div:first-of-type{position:absolute;inset:0}
+header,.sheet{position:absolute;left:0;right:0;z-index:2;background:none;text-shadow:0 1px 6px #000,0 0 3px #000;pointer-events:none}
+header{top:0;font-size:16px}
+.sheet{bottom:0}
+.sheet button,.sheet a{pointer-events:auto;border:0;background-color:transparent;text-shadow:inherit}
+.sheet button:not(.dot)[aria-pressed=true]{background-color:transparent;text-decoration:underline;text-underline-offset:6px;font-weight:700}
+.sheet .dot{box-shadow:0 2px 8px #000a}
+.sheet .more{flex:0 0 48px;font-size:28px;margin-left:auto}
+.sheet .dot{background-image:none}

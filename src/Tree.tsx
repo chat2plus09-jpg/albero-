@@ -194,13 +194,6 @@ export function Tree() {
       ))}
       {SECTIONS.map((_, i) => <Branches key={i} index={i} />)}
       {ready && <Lights />}
-      {/* scatola d'imballo */}
-      <group position={[1.2, 0, -2.2]}>
-        <mesh position-y={0.25} castShadow>
-          <boxGeometry args={[1.8, 0.5, 0.9]} />
-          <meshStandardMaterial color="#b88f5a" />
-        </mesh>
-      </group>
       {ready && (
         <mesh position-y={2.25} onClick={tap}>
           <coneGeometry args={[1.5, 3.8, 24]} />
